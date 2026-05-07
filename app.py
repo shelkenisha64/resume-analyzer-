@@ -1,28 +1,21 @@
 import streamlit as st
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
-import pdfplumber
 
-st.title("AI Resume Analyzer")
+st.set_page_config(page_title="AI Resume Analyzer")
 
-uploaded_file = st.file_uploader("Upload Resume (PDF)", type=["pdf"])
-job_desc = st.text_area("Paste Job Description")
+st.title("📄 AI Resume Analyzer")
 
-def extract_text(file):
-    text = ""
-    with pdfplumber.open(file) as pdf:
-        for page in pdf.pages:
-            text += page.extract_text() or ""
-    return text
+resume = st.text_area("Paste Resume")
+job = st.text_area("Paste Job Description")
 
 if st.button("Analyze"):
-    if uploaded_file and job_desc:
-        resume_text = extract_text(uploaded_file)
+    if resume and job:
+        resume_words = set(resume.lower().split())
+        job_words = set(job.lower().split())
 
-        vectorizer = TfidfVectorizer()
-        vectors = vectorizer.fit_transform([resume_text, job_desc])
-        score = cosine_similarity(vectors[0:1], vectors[1:2])
+        matched = resume_words.intersection(job_words)
 
-        st.success(f"Match Score: {round(score[0][0]*100, 2)}%")
+        score = (len(matched) / len(job_words)) * 100
+
+        st.success(f"✅ Match Score: {round(score,2)}%")
     else:
-        st.warning("Upload resume and enter job description")
+        st.warning("Please fill both fields")
